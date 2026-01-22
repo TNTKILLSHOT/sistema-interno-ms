@@ -1,0 +1,31 @@
+{
+  "name": "sm-orcamentos-pro-filial",
+  "version": "1.0.0",
+  "description": "SM Orçamentos Pro — Filial (zero instalação, dados isolados)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder"
+  },
+  "build": {
+    "appId": "br.com.sm3dprint.smorcamentospro.filial",
+    "productName": "SM Orçamentos Pro — Filial",
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "config.json",
+      "data_filial/**/*"
+    ],
+    "win": {
+      "target": "portable"
+    }
+  },
+  "author": "Sidnei + ChatGPT",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  }
+}

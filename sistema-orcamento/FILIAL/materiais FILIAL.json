@@ -1,0 +1,268 @@
+[
+  {
+    "codigo": 1,
+    "material": "Chapa  inox # 0,6",
+    "preco": 33.37,
+    "espessura_mm": 0.6,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 2,
+    "material": "Chapa  inox # 0,8",
+    "preco": 32.5,
+    "espessura_mm": 0.8,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 3,
+    "material": "Chapa inox  # 1,0",
+    "preco": 32.3,
+    "espessura_mm": 1,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 4,
+    "material": "Chapa inox  # 1,2",
+    "preco": 32.15,
+    "espessura_mm": 1.2,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 5,
+    "material": "Chapa inox  # 1,5",
+    "preco": 32.1,
+    "espessura_mm": 1.5,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 6,
+    "material": "Chapa inox  # 2,0",
+    "preco": 32,
+    "espessura_mm": 2,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 7,
+    "material": "Chapa inox  # 2,5",
+    "preco": 31.85,
+    "espessura_mm": 2.5,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 8,
+    "material": "Chapa inox  # 3,0",
+    "preco": 29.1,
+    "espessura_mm": 3,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 9,
+    "material": "Chapa inox  # 4,0",
+    "preco": 27.35,
+    "espessura_mm": 4,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 10,
+    "material": "Chapa inox  # 5,0",
+    "preco": 27.35,
+    "espessura_mm": 5,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 11,
+    "material": "Chapa inox  # 6,35",
+    "preco": 27.35,
+    "espessura_mm": 6.35,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 12,
+    "material": "Chapa inox  # 8,0",
+    "preco": 27.35,
+    "espessura_mm": 8,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 13,
+    "material": "Chapa aço #  0,8",
+    "preco": 10.91,
+    "espessura_mm": 0.8,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 14,
+    "material": "Chapa aço # 1,0",
+    "preco": 10.67,
+    "espessura_mm": 1,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 15,
+    "material": "Chapa aço # 1,2",
+    "preco": 9.71,
+    "espessura_mm": 1.2,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 16,
+    "material": "Chapa aço# 1,5",
+    "preco": 9.22,
+    "espessura_mm": 1.5,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 17,
+    "material": "Chapa aço # 2,0",
+    "preco": 8.9,
+    "espessura_mm": 2,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 18,
+    "material": "Chapa aço # 2,5",
+    "preco": 8.5,
+    "espessura_mm": 2.5,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 19,
+    "material": "Chapa aço   #3,0",
+    "preco": 8.25,
+    "espessura_mm": 3,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 20,
+    "material": "Chapa aço # 4,25",
+    "preco": 8.25,
+    "espessura_mm": 4.25,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 21,
+    "material": "Chapa aço # 4,75",
+    "preco": 8.25,
+    "espessura_mm": 4.75,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 22,
+    "material": "Chapa aço # 6,35",
+    "preco": 7.9,
+    "espessura_mm": 6.35,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 23,
+    "material": "Chapa aço #  8,0",
+    "preco": 7.9,
+    "espessura_mm": 8,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 24,
+    "material": "Chapa aço #  9,7",
+    "preco": 7.9,
+    "espessura_mm": 9.54,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 25,
+    "material": "Chapa aço  #12,7",
+    "preco": 7.9,
+    "espessura_mm": 12.7,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 26,
+    "material": "Corrugada # 0,8",
+    "preco": 135,
+    "espessura_mm": 0.8,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 27,
+    "material": "Corrugada # 1,0",
+    "preco": 125,
+    "espessura_mm": 1,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 28,
+    "material": "Corrugada # 1,5",
+    "preco": 103,
+    "espessura_mm": 1.5,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 29,
+    "material": "Alumínio # 1,5",
+    "preco": 46,
+    "espessura_mm": 1.5,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 30,
+    "material": "Alumínio # 2,0",
+    "preco": 46,
+    "espessura_mm": 2,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 31,
+    "material": "Alumínio # 2,5",
+    "preco": 46,
+    "espessura_mm": 2.5,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 32,
+    "material": "Alumínio # 3,0",
+    "preco": 46,
+    "espessura_mm": 3,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 33,
+    "material": "Alumínio xadrez",
+    "preco": 44,
+    "espessura_mm": null,
+    "tipo_preco": "unitario"
+  },
+  {
+    "codigo": 34,
+    "material": "porca inox",
+    "preco": 0.6,
+    "espessura_mm": null,
+    "tipo_preco": "unitario"
+  },
+  {
+    "codigo": 35,
+    "material": "porca aço",
+    "preco": 0.1,
+    "espessura_mm": null,
+    "tipo_preco": "unitario"
+  },
+  {
+    "codigo": 36,
+    "material": "barra redonda inox",
+    "preco": 28,
+    "espessura_mm": null,
+    "tipo_preco": "unitario"
+  },
+  {
+    "codigo": 37,
+    "material": "PINTURA",
+    "preco": 90,
+    "espessura_mm": null,
+    "tipo_preco": "servico"
+  },
+  {
+    "codigo": 38,
+    "material": "TERCEIROS",
+    "preco": 15,
+    "espessura_mm": null,
+    "tipo_preco": "servico"
+  }
+]

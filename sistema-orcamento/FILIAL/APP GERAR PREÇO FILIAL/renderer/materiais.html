@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Banco de Materiais — Base Local (v1.1)</title>
+<style>
+    :root {
+      --bg:#0f172a; --card:#111827; --muted:#94a3b8; --text:#e5e7eb; --acc:#38bdf8;
+      --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444; --border:#1f2937;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif; background: var(--bg); color: var(--text);}
+    header { position: sticky; top: 0; background: linear-gradient(180deg, rgba(17,24,39,0.95), rgba(17,24,39,0.8)); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); z-index:10; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 16px; }
+    .row { display: grid; gap: 12px; grid-template-columns: 1fr; }
+    @media (min-width: 900px) { .row { grid-template-columns: 2fr 1fr; } }
+    .card { background: var(--card); border:1px solid var(--border); border-radius: 16px; padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.25);}
+    h1 { font-size: 20px; margin: 8px 0; }
+    p.lead { margin: 0; color: var(--muted); font-size: 13px; }
+    input, select, button { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: #0b1220; color: var(--text); }
+    input::placeholder { color: #64748b; }
+    label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 6px; }
+    .grid { display: grid; gap: 10px; grid-template-columns: 1fr; }
+    @media (min-width: 600px) { .grid.cols-2 { grid-template-columns: 1fr 1fr; } .grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; } }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); font-size: 14px; text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+    tr:hover td { background: rgba(56,189,248,0.06); }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn { cursor: pointer; transition: transform .08s ease; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn.primary { background: var(--acc); color: #001018; border: none; font-weight: 700; }
+    .btn.ok { background: var(--ok); color: #01210f; border: none; font-weight: 700; }
+    .btn.warn { background: var(--warn); color: #1f1301; border: none; font-weight: 700; }
+    .btn.bad { background: var(--bad); color: #1f0707; border: none; font-weight: 700; }
+    .pill { font-size: 11px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); }
+    .muted { color: var(--muted); }
+    footer { color: var(--muted); font-size: 12px; text-align: center; padding: 16px; }
+    .kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; background: #0b1220; padding: 2px 6px; border: 1px solid var(--border); border-radius: 6px; }
+  
+
+/* ===== Compact/Sticky Header & Visual Polish (non-breaking) ===== */
+header { position: sticky; top: 0; z-index: 1000; }
+header .container { padding: 8px 12px !important; }
+header h1 { font-size: 18px !important; line-height: 1.2; margin: 2px 0 4px !important; }
+header .lead { font-size: 12px !important; opacity: .9; }
+
+/* Cards and surfaces */
+.card { border-radius: 12px !important; padding: 14px !important; box-shadow: 0 8px 26px rgba(0,0,0,.24) !important; }
+.container { max-width: 1200px !important; }
+
+/* Controls */
+input, select, button { border-radius: 10px !important; padding: 10px 12px !important; }
+input:focus, select:focus, button:focus { outline: none; box-shadow: 0 0 0 2px rgba(56,189,248,.25) !important; }
+.btn { transition: transform .08s ease, filter .12s ease !important; }
+.btn:hover { transform: translateY(-1px) !important; filter: brightness(1.05); }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 8px 10px !important; }
+thead th { position: sticky; top: 0; z-index: 5; background: rgba(8,13,23,.92); backdrop-filter: blur(6px); }
+body.light thead th { background: rgba(255,255,255,.86); }
+tr:hover td { background: rgba(56,189,248,0.06); }
+
+/* Small chips & pills */
+.pill, code, .kbd { border-radius: 8px !important; }
+
+/* Sections spacing */
+.grid, .row, section.card { scroll-margin-top: 68px; } /* better anchor spacing below sticky header */
+
+/* Make headers slightly translucent to avoid "jump" feel */
+header { background: linear-gradient(180deg, rgba(8,13,23,0.9), rgba(8,13,23,0.75)) !important;
+         border-bottom: 1px solid rgba(255,255,255,.08) !important; }
+body.light header { background: rgba(255,255,255,.82) !important; border-bottom: 1px solid rgba(0,0,0,.08) !important; }
+
+/* Minor density tweaks */
+h2 { font-size: 16px !important; margin: 0 0 8px 0 !important; }
+label { font-size: 12px !important; margin-bottom: 6px !important; }
+.muted { opacity: .95; }
+
+
+
+/* ===== ERP Light Overhaul (non-breaking, pure CSS) ===== */
+:root{
+  --bg:#f7f8fa;
+  --surface:#ffffff;
+  --text:#0b1220;
+  --muted:#6b7280;
+  --primary:#0ea5e9;
+  --primary-600:#0284c7;
+  --success:#16a34a;
+  --warning:#f59e0b;
+  --danger:#ef4444;
+  --border:#e5e7eb;
+  --shadow:0 6px 20px rgba(2,6,23,.06);
+}
+/* Light base regardless of old dark styles */
+html, body{
+  background:var(--bg) !important;
+  color:var(--text) !important;
+  font-family:System-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji", "Segoe UI Symbol";
+}
+a{ color:var(--primary); }
+.container{ max-width:1200px !important; }
+
+/* App bar compact + sticky */
+header{
+  position:sticky; top:0; z-index:1000;
+  background:rgba(255,255,255,.9) !important; backdrop-filter:saturate(140%) blur(6px);
+  border-bottom:1px solid var(--border);
+}
+header .container{ padding:10px 14px !important; }
+header h1{ font-size:18px !important; line-height:1.2; margin:0 !important; }
+header .lead{ font-size:12px !important; color:var(--muted); margin-top:4px !important; }
+
+/* Panels / cards */
+.card, section.card, .panel, .surface, .box{
+  background:var(--surface) !important;
+  border:1px solid var(--border) !important;
+  border-radius:12px !important;
+  padding:14px !important;
+  box-shadow:var(--shadow) !important;
+}
+/* Soft groups */
+fieldset, .group{
+  background:var(--surface) !important;
+  border:1px solid var(--border) !important;
+  border-radius:12px !important;
+  margin:10px 0;
+  padding:12px !important;
+}
+
+/* Inputs */
+input[type=text], input[type=number], input[type=email], input[type=password],
+textarea, select{
+  background:#fff !important;
+  color:var(--text) !important;
+  border:1px solid var(--border) !important;
+  border-radius:10px !important;
+  padding:10px 12px !important;
+  box-shadow:none !important;
+}
+input::placeholder, textarea::placeholder{ color:#9aa4b2; }
+input:focus, textarea:focus, select:focus{
+  outline:none !important;
+  border-color:var(--primary) !important;
+  box-shadow:0 0 0 3px rgba(14,165,233,.15) !important;
+}
+
+/* Buttons */
+button, .btn, input[type=button], input[type=submit]{
+  border-radius:10px !important;
+  border:1px solid var(--primary) !important;
+  background:linear-gradient(180deg, var(--primary) 0%, var(--primary-600) 100%) !important;
+  color:#fff !important;
+  padding:10px 14px !important;
+  box-shadow:0 3px 10px rgba(14,165,233,.25) !important;
+  transition:transform .08s ease, filter .12s ease;
+}
+button.secondary, .btn.secondary{
+  background:#fff !important;
+  color:var(--text) !important;
+  border:1px solid var(--border) !important;
+  box-shadow:var(--shadow) !important;
+}
+button:hover, .btn:hover{ transform:translateY(-1px); filter:brightness(1.03); }
+
+/* Chips/Pills */
+.pill, code, kbd, .tag, .badge{
+  background:#fff !important;
+  color:var(--text) !important;
+  border:1px solid var(--border) !important;
+  border-radius:8px !important;
+  padding:2px 8px !important;
+}
+
+/* Tables ERP */
+table{ width:100%; border-collapse:separate; border-spacing:0; background:#fff; border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+thead th{
+  position:sticky; top:0; z-index:5;
+  background:#f3f7fb !important;
+  color:#0b1220 !important;
+  text-align:left;
+  border-bottom:1px solid var(--border);
+  padding:10px 12px;
+}
+tbody td{ border-bottom:1px solid var(--border); padding:10px 12px; }
+tbody tr:nth-child(even) td{ background:#fafbff; }
+tbody tr:hover td{ background:#eef7ff; }
+
+/* Sections spacing relative to sticky header */
+[id]{ scroll-margin-top:72px; }
+
+/* Utility panels alignment */
+.toolbar{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.toolbar .spacer{ flex:1; }
+
+/* Small info row under title */
+.subinfo{ color:var(--muted); font-size:12px; }
+
+/* Theme toggle button minimal (if exists) */
+.theme-toggle{
+  all:unset; display:inline-flex; align-items:center; justify-content:center;
+  width:28px; height:28px; border-radius:8px; cursor:pointer;
+  border:1px solid var(--border); background:#fff; color:#f59e0b; margin-left:8px;
+  box-shadow:var(--shadow);
+}
+.theme-toggle:hover{ background:#fff7e6; }
+
+/* Dense headings and labels */
+h2{ font-size:16px !important; margin:8px 0 !important; }
+label{ font-size:12px !important; color:#374151; }
+
+/* Totals/footer bars */
+.footer-bar, .result-bar{
+  background:#fff !important; border:1px solid var(--border) !important;
+  border-radius:12px !important; padding:12px !important; box-shadow:var(--shadow) !important;
+}
+
+</style>
+<style>
+/* === Descolar cabeçalho (remover sticky) === */
+header, .sticky, .sticky-header {
+  position: static !important;
+  top: auto !important;
+}
+/* Não reservar margem extra para âncoras quando o header não é fixo */
+[id]{ scroll-margin-top: 0 !important; }
+</style><style>
+/* === Mid‑tone ERP theme (softer whites, deeper blue) === */
+:root{
+  --bg:#eef1f5;                 /* menos claro que #f7f8fa */
+  --surface:#fafbfd;            /* levemente menos branco */
+  --text:#0a0f1a;               /* contraste bom sem ser preto absoluto */
+  --muted:#5f6572;
+  --primary:#0b79b6;            /* azul menos claro */
+  --primary-600:#095e94;        /* gradiente mais escuro */
+  --border:#dfe3ea;             /* borda mais suave */
+  --shadow:0 6px 20px rgba(2,6,23,.05);
+}
+
+/* superfícies gerais */
+html, body{ background:var(--bg) !important; color:var(--text) !important; }
+.card, section.card, .panel, .surface, .box{
+  background:var(--surface) !important;
+  border:1px solid var(--border) !important;
+  box-shadow:var(--shadow) !important;
+}
+
+/* botões azuis menos brilhantes */
+button, .btn, input[type=button], input[type=submit]{
+  background:linear-gradient(180deg, var(--primary) 0%, var(--primary-600) 100%) !important;
+  border-color:var(--primary-600) !important;
+  color:#fff !important;
+}
+button.secondary, .btn.secondary{
+  background:#fff !important; color:var(--text) !important; border:1px solid var(--border) !important;
+}
+
+/* cabeçalho claro mas não estourado */
+header{
+  background:rgba(250,251,253,.92) !important;
+  border-bottom:1px solid var(--border) !important;
+}
+
+/* tabelas menos contrastadas */
+thead th{ background:#eef3f8 !important; border-bottom:1px solid var(--border) !important; }
+tbody tr:nth-child(even) td{ background:#f6f8fc; }
+tbody tr:hover td{ background:#e8f2fb; }
+
+/* inputs com foco suave */
+input[type=text], input[type=number], input[type=email], input[type=password],
+textarea, select{
+  background:#fff !important; border:1px solid var(--border) !important; color:var(--text) !important;
+}
+input:focus, textarea:focus, select:focus{
+  border-color:var(--primary) !important; box-shadow:0 0 0 3px rgba(11,121,182,.15) !important;
+}
+
+/* badges/chips discretos */
+.pill, code, kbd, .tag, .badge{ background:#fff !important; border:1px solid var(--border) !important; color:var(--text) !important; }
+</style></head>
+<body>
+<header class="sticky">
+<div class="container">
+<h1>📦 Banco de Materiais — Base Local</h1>
+<p class="lead">Chave do <span class="kbd">localStorage</span>: <span class="pill" id="lsKey"></span>. Outro HTML poderá ler com: <span class="kbd">JSON.parse(localStorage.getItem(NS('materiaisDB_v1'))||'[]')</span>.</p>
+</div>
+</header>
+
+<script>
+// === NAMESPACE TRAVADO ===
+// Este banco Materiais está travado para a filial: GERADOR_FIXO_FILIAL
+(function(){
+  window.getFilial = function(){ return "GERADOR_FIXO_FILIAL"; };
+  window.NS = function(k){ return "GERADOR_FIXO_FILIAL" + "__" + k; };
+})();
+</script>
+
+
+<main class="container row" id="app">
+<section class="card">
+<div class="actions" style="justify-content: space-between; align-items: center; margin-bottom: 10px;">
+<div class="muted">Total: <span id="count">0</span> itens</div>
+<div class="actions">
+<button class="btn ok" id="btnExportJson">Baixar JSON</button>
+<label class="btn" for="fileImport" style="cursor:pointer;">Importar JSON</label>
+<input accept="application/json" id="fileImport" style="display:none;" type="file"/>
+<button class="btn warn" id="btnReset">Resetar para planilha</button>
+<button class="btn bad" id="btnClear">Apagar tudo</button>
+</div>
+</div>
+<div style="overflow:auto; max-height: 60vh; border:1px solid var(--border); border-radius: 12px;">
+<table id="tbl">
+<thead>
+<tr>
+<th style="width:90px;">Código</th>
+<th>Material</th>
+<th style="width:120px;">Preço</th>
+<th style="width:120px;">Espessura (mm)</th>
+<th style="width:110px;">Tipo</th>
+<th style="width:120px;">Ações</th>
+</tr>
+</thead>
+<tbody id="tbody"></tbody>
+</table>
+</div>
+</section>
+<aside class="card">
+<h2 style="margin-top:0;">Adicionar / Editar material</h2>
+<div class="grid cols-2">
+<div>
+<label for="inpCodigo">Código</label>
+<input id="inpCodigo" placeholder="ex: 42" type="number"/>
+</div>
+<div>
+<label for="inpTipo">Tipo de preço</label>
+<select id="inpTipo">
+<option value="kg">kg</option>
+<option value="unitario">unitário</option>
+<option value="servico">serviço</option>
+</select>
+</div>
+</div>
+<div>
+<label for="inpMaterial">Material</label>
+<input id="inpMaterial" placeholder="ex: Chapa inox # 0,8" type="text"/>
+</div>
+<div class="grid cols-3">
+<div>
+<label for="inpPreco">Preço</label>
+<input id="inpPreco" placeholder="ex: 34,50" type="text"/>
+</div>
+<div>
+<label for="inpEsp">Espessura (mm)</label>
+<input id="inpEsp" placeholder="ex: 0,80 (opcional)" type="text"/>
+</div>
+<div>
+<label> </label>
+<button class="btn primary" id="btnAdd">+ Adicionar / Salvar</button>
+</div>
+</div>
+<p class="muted" style="margin-top:8px;">Dica: selecione uma linha para carregar nos campos e editar. Salva com o botão acima.</p>
+</aside>
+</main>
+<footer>
+    Feito para funcionar 100% offline. Exporta/importa JSON. A base inicial foi carregada da planilha enviada.
+  </footer>
+<script>
+  // ===== Base inicial gerada da planilha (somente usada no "Resetar para planilha" ou primeiro acesso) =====
+  const INITIAL_DATA = [
+  {
+    "codigo": 1,
+    "material": "Chapa  inox # 0,6",
+    "preco": 35.5,
+    "espessura_mm": 0.6,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 2,
+    "material": "Chapa  inox # 0,8",
+    "preco": 34.5,
+    "espessura_mm": 0.8,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 3,
+    "material": "Chapa inox  # 1,0",
+    "preco": 34.38,
+    "espessura_mm": 1.0,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 4,
+    "material": "Chapa inox  # 1,2",
+    "preco": 34.18,
+    "espessura_mm": 1.2,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 5,
+    "material": "Chapa inox  # 1,5",
+    "preco": 34.14,
+    "espessura_mm": 1.5,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 6,
+    "material": "Chapa inox  # 2,0",
+    "preco": 34.05,
+    "espessura_mm": 2.0,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 7,
+    "material": "Chapa inox  # 2,5",
+    "preco": 33.9,
+    "espessura_mm": 2.5,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 8,
+    "material": "Chapa inox  # 3,0",
+    "preco": 30.5,
+    "espessura_mm": 3.0,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 9,
+    "material": "Chapa inox  # 4,0",
+    "preco": 29.1,
+    "espessura_mm": 4.0,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 10,
+    "material": "Chapa inox  # 5,0",
+    "preco": 29.1,
+    "espessura_mm": 5.0,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 11,
+    "material": "Chapa inox  # 6,35",
+    "preco": 29.1,
+    "espessura_mm": 6.35,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 12,
+    "material": "Chapa inox  # 8,0",
+    "preco": 29.1,
+    "espessura_mm": 8.0,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 13,
+    "material": "Chapa aço #  0,8",
+    "preco": 12.26,
+    "espessura_mm": 0.8,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 14,
+    "material": "Chapa aço # 1,0",
+    "preco": 12.0,
+    "espessura_mm": 1.0,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 15,
+    "material": "Chapa aço # 1,2",
+    "preco": 10.97,
+    "espessura_mm": 1.2,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 16,
+    "material": "Chapa aço# 1,5",
+    "preco": 10.45,
+    "espessura_mm": 1.5,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 17,
+    "material": "Chapa aço # 2,0",
+    "preco": 9.42,
+    "espessura_mm": 2.0,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 18,
+    "material": "Chapa aço # 2,5",
+    "preco": 9.03,
+    "espessura_mm": 2.5,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 19,
+    "material": "Chapa aço   #3,0",
+    "preco": 9.03,
+    "espessura_mm": 3.0,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 20,
+    "material": "Chapa aço # 4,25",
+    "preco": 9.03,
+    "espessura_mm": 4.25,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 21,
+    "material": "Chapa aço # 4,75",
+    "preco": 9.03,
+    "espessura_mm": 4.75,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 22,
+    "material": "Chapa aço # 6,35",
+    "preco": 8.91,
+    "espessura_mm": 6.35,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 23,
+    "material": "Chapa aço #  8,0",
+    "preco": 8.91,
+    "espessura_mm": 8.0,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 24,
+    "material": "Chapa aço #  9,7",
+    "preco": 8.91,
+    "espessura_mm": 9.7,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 25,
+    "material": "Chapa aço  #12,7",
+    "preco": 8.91,
+    "espessura_mm": 12.7,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 26,
+    "material": "Corrugada # 0,8",
+    "preco": 143.0,
+    "espessura_mm": 0.8,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 27,
+    "material": "Corrugada # 1,0",
+    "preco": 129.0,
+    "espessura_mm": 1.0,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 28,
+    "material": "Corrugada # 1,5",
+    "preco": 106.0,
+    "espessura_mm": 1.5,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 29,
+    "material": "Alumínio # 1,5",
+    "preco": 46.0,
+    "espessura_mm": 1.5,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 30,
+    "material": "Alumínio # 2,0",
+    "preco": 46.0,
+    "espessura_mm": 2.0,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 31,
+    "material": "Alumínio # 2,5",
+    "preco": 46.0,
+    "espessura_mm": 2.5,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 32,
+    "material": "Alumínio # 3,0",
+    "preco": 46.0,
+    "espessura_mm": 3.0,
+    "tipo_preco": "kg"
+  },
+  {
+    "codigo": 33,
+    "material": "Alumínio xadrez",
+    "preco": 44.0,
+    "espessura_mm": null,
+    "tipo_preco": "unitario"
+  },
+  {
+    "codigo": 34,
+    "material": "porca inox",
+    "preco": 0.6,
+    "espessura_mm": null,
+    "tipo_preco": "unitario"
+  },
+  {
+    "codigo": 35,
+    "material": "porca aço",
+    "preco": 0.1,
+    "espessura_mm": null,
+    "tipo_preco": "unitario"
+  },
+  {
+    "codigo": 36,
+    "material": "barra redonda inox",
+    "preco": 28.0,
+    "espessura_mm": null,
+    "tipo_preco": "unitario"
+  },
+  {
+    "codigo": 37,
+    "material": "PINTURA",
+    "preco": 90.0,
+    "espessura_mm": null,
+    "tipo_preco": "servico"
+  },
+  {
+    "codigo": 38,
+    "material": "TERCEIROS",
+    "preco": 15.0,
+    "espessura_mm": null,
+    "tipo_preco": "servico"
+  }
+];
+
+  const LS_KEY = NS('materiaisDB_v1');
+
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+  const state = { data: [], selectedCodigo: null };
+
+  function loadFromLocalStorage() {
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (raw) state.data = JSON.parse(raw);
+      else state.data = INITIAL_DATA;
+    } catch (e) {
+      console.error(e);
+      state.data = INITIAL_DATA;
+    }
+  }
+
+  function saveToLocalStorage() {
+    localStorage.setItem(LS_KEY, JSON.stringify(state.data));
+    updateCount();
+  }
+
+  function updateCount() { document.getElementById('count').textContent = state.data.length; }
+
+  function fmt(n) {
+    if (n === null || n === undefined || Number.isNaN(n)) return '';
+    return Number(n).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  }
+
+  function renderTable() {
+    const tb = document.getElementById('tbody');
+    tb.innerHTML = '';
+    state.data
+      .sort((a,b) => (a.codigo||0) - (b.codigo||0))
+      .forEach((item) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${item.codigo ?? ''}</td>
+          <td>${item.material ?? ''}</td>
+          <td>R$ ${fmt(item.preco)}</td>
+          <td>${item.espessura_mm ?? ''}</td>
+          <td><span class="pill">${item.tipo_preco}</span></td>
+          <td class="actions">
+            <button class="btn" data-codigo="${item.codigo}" data-action="edit">Editar</button>
+            <button class="btn bad" data-codigo="${item.codigo}" data-action="del">Excluir</button>
+          </td>
+        `;
+        tb.appendChild(tr);
+      });
+  }
+
+  function loadToForm(codigo) {
+    const it = state.data.find(x => Number(x.codigo) === Number(codigo));
+    if (!it) return;
+    state.selectedCodigo = it.codigo;
+    document.getElementById('inpCodigo').value = it.codigo ?? '';
+    document.getElementById('inpMaterial').value = it.material ?? '';
+    document.getElementById('inpPreco').value = it.preco ?? '';
+    document.getElementById('inpEsp').value = it.espessura_mm ?? '';
+    document.getElementById('inpTipo').value = it.tipo_preco ?? 'kg';
+  }
+
+  function clearForm() {
+    state.selectedCodigo = null;
+    document.getElementById('inpCodigo').value = '';
+    document.getElementById('inpMaterial').value = '';
+    document.getElementById('inpPreco').value = '';
+    document.getElementById('inpEsp').value = '';
+    document.getElementById('inpTipo').value = 'kg';
+  }
+
+  function normalizeNum(v) {
+    if (v === null || v === undefined) return NaN;
+    const s = String(v).trim().replace('.', '').replace(',', '.');
+    return s === '' ? NaN : Number(s);
+  }
+
+  function upsertFromForm() {
+    const codigo = Number(document.getElementById('inpCodigo').value);
+    const material = document.getElementById('inpMaterial').value.trim();
+    const preco = normalizeNum(document.getElementById('inpPreco').value);
+    const espRaw = document.getElementById('inpEsp').value;
+    const esp = espRaw === '' ? null : normalizeNum(espRaw);
+    const tipo = document.getElementById('inpTipo').value;
+
+    if (!codigo || !material || !preco) {
+      alert('Preencha pelo menos: Código, Material e Preço.');
+      return;
+    }
+    const idx = state.data.findIndex(x => Number(x.codigo) === codigo);
+    const obj = { codigo, material, preco, espessura_mm: esp, tipo_preco: tipo };
+
+    if (idx >= 0) state.data[idx] = obj; else state.data.push(obj);
+    saveToLocalStorage();
+    renderTable();
+    clearForm();
+  }
+
+  function removeByCodigo(codigo) {
+    if (!confirm('Remover o item ' + codigo + '?')) return;
+    const idx = state.data.findIndex(x => Number(x.codigo) === Number(codigo));
+    if (idx >= 0) {
+      state.data.splice(idx,1);
+      saveToLocalStorage();
+      renderTable();
+    }
+  }
+
+  function exportJson() {
+    const blob = new Blob([JSON.stringify(state.data, null, 2)], {type: 'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'materiais.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  async function importJsonFile(file) {
+    const text = await file.text();
+    try {
+      const arr = JSON.parse(text);
+      if (!Array.isArray(arr)) throw new Error('JSON inválido: esperado um array');
+      state.data = arr.map(x => ({
+        codigo: Number(x.codigo),
+        material: String(x.material||''),
+        preco: Number(x.preco),
+        espessura_mm: x.espessura_mm===null||x.espessura_mm===''? null : Number(x.espessura_mm),
+        tipo_preco: x.tipo_preco||'kg'
+      }));
+      saveToLocalStorage();
+      renderTable();
+    } catch (e) {
+      alert('Falha ao importar: ' + e.message);
+    }
+  }
+
+  // ===== Wire-up (sem inline onclick, via addEventListener) =====
+  window.addEventListener('DOMContentLoaded', () => {
+    loadFromLocalStorage();
+    saveToLocalStorage();
+    renderTable();
+    updateCount();
+
+    // Delegação permanente no tbody para Editar/Excluir
+    const tb = document.getElementById('tbody');
+    tb.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('button[data-action]');
+      if (!btn) return;
+      const codigo = Number(btn.getAttribute('data-codigo'));
+      const action = btn.getAttribute('data-action');
+      if (action === 'edit') {
+        loadToForm(codigo);
+        document.getElementById('inpMaterial').focus();
+      }
+      if (action === 'del') removeByCodigo(codigo);
+    });
+
+    document.getElementById('btnAdd').addEventListener('click', upsertFromForm);
+    document.getElementById('btnExportJson').addEventListener('click', exportJson);
+    document.getElementById('btnClear').addEventListener('click', () => {
+      if (confirm('Apagar TUDO do banco local?')) {
+        state.data = [];
+        saveToLocalStorage();
+        renderTable();
+      }
+    });
+    document.getElementById('btnReset').addEventListener('click', () => {
+      if (confirm('Resetar para a base da planilha? (Substitui todos os dados atuais)')) {
+        state.data = INITIAL_DATA;
+        saveToLocalStorage();
+        renderTable();
+      }
+    });
+    document.getElementById('fileImport').addEventListener('change', (ev) => {
+      const f = ev.target.files?.[0];
+      if (f) importJsonFile(f);
+      ev.target.value = '';
+    });
+  });
+  </script>
+
+<script>
+(function(){
+  function upd(){
+    var el = document.getElementById('lsKey');
+    if(el){ el.textContent = (window.getFilial?getFilial():'FILIAL_A') + '__materiaisDB_v1'; }
+  }
+  document.addEventListener('DOMContentLoaded', upd);
+})();
+</script>
+
+
+<script>
+// === Auto-carregar JSON local (mesma pasta) ================================
+async function autoLoadJsonToLS(lsKey, candidates){
+  for(const name of candidates){
+    try{
+      const url = name + (name.includes('?') ? '' : ('?v=' + Date.now()));
+      const resp = await fetch(url, {cache: 'no-store'});
+      if(!resp.ok) continue;
+      const data = await resp.json();
+      localStorage.setItem(lsKey, JSON.stringify(data));
+      console.log('[autoLoadJsonToLS] carregado de', name, '->', lsKey);
+      const sb = document.getElementById('statusBar') || document.querySelector('.status-bar');
+      if(sb){ sb.textContent = 'Dados carregados de ' + name; }
+      return true;
+    }catch(e){ /* tenta próximo */ }
+  }
+  return false;
+}
+</script>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', async function(){
+  try{
+    const lsKey = (window.NS ? NS('materiaisDB_v1') : 'materiaisDB_v1');
+    const current = localStorage.getItem(lsKey);
+    if(!current || current === '[]' || current === '{}' ){
+      const f = (window.getFilial && getFilial()) || 'FILIAL_A';
+      const candidates = [
+        f + '__materiaisDB_v1.json',
+        'materiais.json',
+        'materiais_db.json'
+      ];
+      await autoLoadJsonToLS(lsKey, candidates);
+    }
+  }catch(e){ console.warn('autoLoad Materiais falhou', e); }
+});
+</script>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  var el = document.getElementById('lsKey');
+  if(el) el.textContent = "GERADOR_FIXO_1__materiaisDB_v1";
+});
+</script>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  var el = document.getElementById('lsKey');
+  if(el) el.textContent = "GERADOR_FIXO_FILIAL__materiaisDB_v1";
+});
+</script>
+
+</body>
+</html>
+
+<!-- Build tag: FILIAL_LOCK_v1 -->

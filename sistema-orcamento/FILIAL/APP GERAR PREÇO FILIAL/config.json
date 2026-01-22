@@ -1,0 +1,5 @@
+{
+  "company": "filial",
+  "storage": "json-share",
+  "dbFile": "./data_filial/kv.json"
+}
