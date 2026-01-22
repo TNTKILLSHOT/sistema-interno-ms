@@ -1,0 +1,5 @@
+{
+  "company": "matriz",
+  "storage": "json-share",
+  "dbFile": "./data_matriz/kv.json"
+}

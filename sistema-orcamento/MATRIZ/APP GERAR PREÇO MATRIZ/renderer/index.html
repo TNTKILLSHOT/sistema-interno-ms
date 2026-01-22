@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Calculadora de Preço — Enxuta (v6.1.2) — Diversos Nomeados</title>
+<style>
+    :root {
+      --bg:#0f172a; --surface:#0b1220; --card:#0f172a; --muted:#94a3b8; --text:#e5e7eb; --acc:#38bdf8;
+      --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444; --border:#1f2937;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif; background: var(--bg); color: var(--text);}
+    header { position: sticky; top: 0; background: linear-gradient(180deg, rgba(8,13,23,0.95), rgba(8,13,23,0.8)); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); z-index:10; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 16px; }
+    .card { background: var(--card); border:1px solid var(--border); border-radius: 14px; padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.25);}
+    h1 { font-size: 22px; margin: 8px 0; }
+    h2 { font-size: 18px; margin: 0 0 8px 0; }
+    p.lead { margin: 0; color: var(--muted); font-size: 13px; }
+    label { font-size: 12px; color: var(--muted); display:block; margin-bottom:6px; }
+    input, select, button { width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background: var(--surface); color: var(--text); }
+    input::placeholder { color:#64748b; }
+    .btn { cursor:pointer; transition: transform .08s ease; }
+    .btn:hover { transform: translateY(-1px);}
+    .btn.primary { background: var(--acc); color:#001018; border:none; font-weight:700; }
+    .btn.bad { background: var(--bad); color:#1f0707; border:none; font-weight:700; }
+    .muted { color: var(--muted);}
+    .grid { display:grid; gap:12px; grid-template-columns: 1fr; }
+    .row { display:grid; gap:10px; grid-template-columns: 1fr; }
+    @media (min-width: 780px) { .row.cols-4 { grid-template-columns: 2fr 1fr 1fr 1fr; } }
+    table { width:100%; border-collapse: collapse; }
+    th,td { padding:8px 10px; border-bottom:1px solid var(--border); font-size:14px; text-align:left; }
+    th { color: var(--muted); font-weight: 600; position: sticky; top:0; background: #0b1220; }
+    .right { text-align: right; }
+    .pill { font-size: 11px; padding: 2px 8px; border:1px solid var(--border); border-radius:999px; color:var(--muted);}
+    .tblbox { overflow:auto; max-height: 45vh; border:1px solid var(--border); border-radius: 12px;}
+    #moBox { overflow: visible; max-height: none; }
+    .totals { display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+    .kpi { background: #081120; border:1px solid var(--border); border-radius: 12px; padding:12px; }
+    .kpi .val { font-size: 20px; font-weight: 800; }
+    /* KPI azul igual ao botão primário */
+    .kpi{ background: var(--primary) !important; border-color: var(--primary-600) !important; color:#fff !important; }
+    .kpi .val{ color:#fff !important; }
+    .kpi .muted{ color: rgba(255,255,255,.9) !important; }
+
+    .actions { display:flex; gap:8px; flex-wrap:wrap; }
+
+    /* >>> Correção: overlays/janelas começam ocultas */
+    .overlay{position:fixed; inset:0; background:rgba(0,0,0,.55); display:none; z-index:50;}
+    .overlay.show{display:block;}
+    .modal{position:absolute; top:5vh; left:50%; transform:translateX(-50%); width:min(1200px,96vw); height:90vh; background:var(--card); border:1px solid var(--border); border-radius:14px; overflow:hidden; display:flex; flex-direction:column;}
+    .modalbar{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px; border-bottom:1px solid var(--border); background:var(--surface);}
+    .modalbar h3{margin:0; font-size:14px; color:var(--muted);}
+    .modal iframe{flex:1; border:0; background:var(--card);}
+</style>
+<style>
+/* Light theme */
+:root{
+  --bg:#eef1f5; --surface:#fafbfd; --text:#0a0f1a; --muted:#5f6572;
+  --primary:#0b79b6; --primary-600:#095e94; --border:#dfe3ea; --shadow:0 6px 20px rgba(2,6,23,.05);
+}
+html, body{ background:var(--bg) !important; color:var(--text) !important; }
+.card{ background:var(--surface) !important; border:1px solid var(--border) !important; box-shadow:var(--shadow) !important; }
+header{ background:rgba(250,251,253,.92) !important; border-bottom:1px solid var(--border) !important; }
+table{ background:#fff; border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+thead th{ background:#eef3f8 !important; }
+tbody tr:nth-child(even) td{ background:#f6f8fc; }
+tbody tr:hover td{ background:#e8f2fb; }
+</style>
+
+<style>
+  /* Vendido UI - visual boost (non-invasive) */
+  #btnMarkSold{
+    background:#0b5ed7; color:#fff; border:1px solid #0a58ca;
+    padding:8px 14px; border-radius:10px; font-weight:600;
+    box-shadow:0 2px 8px rgba(13,110,253,.25);
+  }
+  #btnMarkSold:hover{ filter:brightness(.95); transform:translateY(-1px); }
+  #btnMarkSold:active{ transform:none; }
+  #orcDatesBar{
+    margin-top:8px; padding:10px 12px; border-radius:12px;
+    background:#f0f6ff; border:1px solid #d6e4ff; color:#0b2447;
+    display:flex; gap:14px; flex-wrap:wrap; align-items:center;
+    font-size:13px;
+  }
+  #orcDatesBar .badge{
+    display:inline-flex; align-items:center; gap:6px;
+    padding:6px 10px; border-radius:999px; font-weight:700;
+    background:#eaf2ff; border:1px solid #cfe0ff; color:#0b5ed7;
+  }
+  #orcDatesBar .kv{ background:#fff; border:1px solid #e8eefc; padding:6px 10px; border-radius:10px; }
+  #orcDatesBar.sold .badge{ background:#e8fff1; border-color:#bff0d1; color:#198754; }
+</style>
+
+</head>
+<body>
+<header class="sticky">
+  <div class="container">
+    <h1>🧮 Calculadora de Preço — Enxuta</h1>
+    <p class="lead">Banco local: <span class="pill">materiaisDB_v1</span> & <span class="pill">custosMinutoDB_v1</span></p>
+    <div class="actions" style="margin-top:8px; gap:8px;">
+      <button class="btn" id="btnOpenMateriais">📦 Banco de Materiais</button>
+      <button class="btn" id="btnOpenMO">⏱️ Custos por Minuto (M.O.)</button>
+    </div>
+  </div>
+</header>
+
+<main class="container grid">
+
+  <!-- 1) Materiais -->
+  <section class="card">
+    <div class="row cols-4" style="align-items:end;">
+      <div>
+        <label>Material</label>
+        <select id="selMaterial"></select>
+      </div>
+      <div>
+        <label>Largura (mm)</label>
+        <input id="inpLarg" placeholder="ex: 100" step="0.1" type="number"/>
+      </div>
+      <div>
+        <label>Comprimento (mm)</label>
+        <input id="inpComp" placeholder="ex: 200" step="0.1" type="number"/>
+      </div>
+      <div>
+        <label>Qtd/peça</label>
+        <input id="inpQtdChapa" step="1" type="number" value="1"/>
+      </div>
+    </div>
+    <div class="actions" style="margin-top:8px;">
+      <button class="btn primary" id="btnAdd">+ Adicionar chapa</button>
+      <span class="muted">Espessura, preço/kg e densidade são puxados do material escolhido.</span>
+    </div>
+    <div class="tblbox" style="margin-top:10px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Material</th>
+            <th class="right">Larg × Comp (mm)</th>
+            <th class="right">Qtd/peça</th>
+            <th class="right">Peso (kg)</th>
+            <th class="right">Custo (R$)</th>
+            <th class="right">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="totals" style="margin-top:10px;">
+      <div class="kpi">
+        <div class="muted">Peso total de material / peça</div>
+        <div class="val" id="outPesoTotal">0,000 kg</div>
+      </div>
+      <div class="kpi right">
+        <div class="muted">Custo de material / peça</div>
+        <div class="val" id="outCustoMatTotal">R$ 0,00</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2) Mão de obra + Diversos Nomeados -->
+  <section class="card">
+    <h2 style="margin-bottom:8px;">2) Mão de Obra (min/peça)</h2>
+
+    <div class="tblbox" id="moBox">
+      <table>
+        <thead><tr><th>Operação</th><th class="right">R$/min</th><th class="right">Min/peça</th><th class="right">Custo/peça</th></tr></thead>
+        <tbody id="moBody"></tbody>
+      </table>
+    </div>
+
+    <div class="row" style="grid-template-columns: 1fr 1fr; margin-top:8px;">
+      <div class="right muted">M.O. por peça</div>
+      <div><input class="right" id="outMoPeca" readonly type="text"/></div>
+    </div>
+
+    <!-- Diversos Nomeados -->
+    <fieldset class="group" style="margin-top:12px;">
+      <legend style="font-size:12px; color:#5f6572;">Diversos por peça (ex: Pintura, Galvanização, Parafusos)</legend>
+      <div class="row" style="grid-template-columns: 2fr 1fr auto; align-items:end;">
+        <div>
+          <label>Descrição</label>
+          <input id="inpDescDiverso" type="text" placeholder="Ex: Pintura, Galvanização, Parafusos"/>
+        </div>
+        <div>
+          <label>Valor (R$)</label>
+          <input id="inpValDiverso" type="text" placeholder="R$ 0,00"/>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn primary" id="btnAddDiverso" title="Adicionar">+ Adicionar</button>
+        </div>
+      </div>
+
+      <div class="tblbox" style="margin-top:10px; max-height: 30vh;">
+        <table>
+          <thead><tr><th>Descrição</th><th class="right">Valor (R$)</th><th class="right">Ações</th></tr></thead>
+          <tbody id="tbodyDiversos"></tbody>
+        </table>
+      </div>
+
+      <div class="row" style="grid-template-columns: 1fr 1fr; margin-top:8px;">
+        <div class="right muted">Total de diversos por peça</div>
+        <div><input class="right" id="outDiversosTotal" readonly type="text" value="R$ 0,00"/></div>
+      </div>
+    </fieldset>
+  </section>
+
+  <!-- 3) Resultado -->
+  <section class="card">
+    <h2 style="margin-bottom:8px;">3) Resultado</h2>
+    <div class="row" style="grid-template-columns: 1fr 2fr 1fr;">
+      <div>
+        <label>Código do material (p/ nome)</label>
+        <input id="inpCodOrcamento" placeholder="ex: 101" type="text"/>
+      </div>
+      <div>
+        <label>Descrição do orçamento</label>
+        <input id="inpDescOrcamento" placeholder="ex: Tampa inox 200x100" type="text"/>
+      </div>
+      <div style="display:flex; gap:8px; align-items:end;">
+  <button class="btn primary" id="btnSalvarOrc" title="Salvar orçamento">💾 Salvar</button>
+  <button class="btn" id="btnAbrirOrc" title="Abrir orçamento salvo">📂 Abrir</button>
+  <button class="btn" id="btnMarkSold" title="Marcar este orçamento como vendido (salva a data)" type="button">✅ Vendido</button>
+</div>
+</div>
+
+    <div class="row" style="grid-template-columns: repeat(9, 1fr);">
+      <div>
+        <label>Subtotal / peça (Mat + M.O. + Diversos)</label>
+        <input id="outSubtotalPeca" readonly type="text"/>
+      </div>
+      <div>
+        <label>Adm (%)</label>
+        <input id="inpAdm" title="Despesas administrativas — incide sobre o custo" type="text" value="14,18"/>
+      </div>
+      <div>
+        <label>Impostos (%)</label>
+        <input id="inpImpostos" title="Impostos — incidem sobre o preço" type="text" value="15"/>
+      </div>
+      <div>
+        <label>Margem (%)</label>
+        <input id="inpMargem" step="0.1" type="number" value="0"/>
+      </div>
+      <div>
+        <label>Encargo (%)</label>
+        <input id="inpEncargo" readonly title="Encargo efetivo exibido: calculado de Adm + Impostos (sem margem)." type="text" value="34,4"/>
+      </div>
+      <div>
+        <label>Qtd. de peças finais</label>
+        <input id="inpQtdFinal" step="1" type="number" value="1"/>
+      </div>
+      <div>
+        <label>Preço de venda / peça</label>
+        <input id="outVendaPeca" readonly type="text"/>
+      </div>
+      <div>
+        <label>Preço de venda TOTAL</label>
+        <input class="right" id="outVendaTotal" readonly type="text"/>
+      </div>
+      <div style="display:flex; align-items:end; gap:6px;">
+        <button class="btn primary" id="btnRecalcular" style="width:100%;">Recalcular</button>
+      </div>
+    </div>
+
+    <p class="muted" style="margin-top:8px;">Densidade fixada em <strong>8,000 kg/m³</strong> para <strong>inox</strong>, <strong>corrugada</strong> e itens cujo nome contenha <strong>“1020”</strong> (aço 1020). Se o item tiver um campo <code>densidade</code> / <code>dens</code> / <code>dens_kg_m3</code> no banco, esse valor é priorizado; <strong>alumínio</strong> permanece em 2.700 kg/m³.</p>
+  </section>
+</main>
+
+<script>
+// ===== Util =====
+function sortMO(list){
+  const order = ["operador","auxiliares","laser","furadeiras","acabamento","guilhotinas","dobradeira","soldagem","serra"];
+  const idx = (name)=>{
+    const n = String(name||'').toLowerCase().trim();
+    const i = order.indexOf(n);
+    return i >= 0 ? i : 999;
+  };
+  const known = [], others = [];
+  (list||[]).forEach(it=> (idx(it.descricao) < 999 ? known : others).push(it));
+  known.sort((a,b)=> idx(a.descricao)-idx(b.descricao));
+  return known.concat(others);
+}
+
+const $  = (s)=>document.querySelector(s);
+const $$ = (s)=>Array.from(document.querySelectorAll(s));
+const fmtBR = (n,d=2)=>Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+
+const LS_MAT='materiaisDB_v1', LS_MO='custosMinutoDB_v1';
+
+function loadMateriais(){
+  try{ const arr = JSON.parse(localStorage.getItem(LS_MAT)||'[]'); 
+    return (Array.isArray(arr)?arr:[]).filter(x=>x?.tipo_preco==='kg' && x?.espessura_mm!=null);
+  }catch{ return []; }
+}
+function loadMO(){
+  try{ const arr = JSON.parse(localStorage.getItem(LS_MO)||'[]'); return Array.isArray(arr)?arr:[]; }catch{ return []; }
+}
+
+// Densidade base por família + overrides por item
+function baseDoMaterial(nome){
+  const n=String(nome||'').toLowerCase();
+  if(n.includes('inox')) return {base:'inox', dens:8000};
+  if(n.includes('aço')) return {base:'aço', dens:8000};
+  if(n.includes('alumínio')) return {base:'alumínio', dens:2700};
+  if(n.includes('corrugada') || n.includes('corrugado')) return {base:'corrugada', dens:8000};
+  return {base:'aço', dens:7850};
+}
+// Novo: retorna densidade final do item (kg/m³)
+function densidadeDoItem(it){
+  if(!it) return 7850;
+  const cand = it.densidade ?? it.dens ?? it.dens_kg_m3;
+  if (typeof cand === 'number' && isFinite(cand) && cand > 0) return cand;
+  const nome = String(it.material||'').toLowerCase();
+  if (nome.includes('1020')) return 8000;
+  return baseDoMaterial(it.material).dens;
+}
+
+let materiais = loadMateriais();
+let mo = loadMO();
+const linhas = []; // {codigo, material, larg, comp, qtd, esp, preco, dens, peso, custo}
+const diversosList = []; // {desc, valor}
+
+// ===== Materiais =====
+function popularSelect(){
+  const sel = $('#selMaterial'); sel.innerHTML='';
+  const opt0 = document.createElement('option'); opt0.value=''; opt0.textContent='Selecione...'; sel.appendChild(opt0);
+  for(const it of materiais.sort((a,b)=>a.codigo-b.codigo)){
+    const op = document.createElement('option');
+    op.value = it.codigo;
+    op.textContent = `${it.codigo} — ${it.material} (esp ${it.espessura_mm} mm)`;
+    sel.appendChild(op);
+  }
+}
+function calcPesoKg(larg, comp, esp, dens, qtd){
+  const area_m2 = (Number(larg)/1000) * (Number(comp)/1000);
+  const vol_m3 = area_m2 * (Number(esp)/1000);
+  return vol_m3 * Number(dens) * Number(qtd||1);
+}
+function addLinha(){
+  const cod = Number($('#selMaterial').value||0);
+  if(!cod){ alert('Selecione um material.'); return; }
+  const mat = materiais.find(x=>Number(x.codigo)===cod);
+  const larg = Number($('#inpLarg').value||0);
+  const comp = Number($('#inpComp').value||0);
+  const qtd  = Math.max(1, Number($('#inpQtdChapa').value||1));
+  const dens = densidadeDoItem(mat);
+  const peso = calcPesoKg(larg, comp, mat.espessura_mm, dens, qtd);
+  const custo = peso * Number(mat.preco||0);
+
+  linhas.push({codigo:cod, material:mat.material, larg, comp, qtd, esp:mat.espessura_mm, preco:mat.preco, dens, peso, custo});
+  renderTabela();
+  limparForm();
+  recalcular();
+}
+function removerLinha(index){
+  linhas.splice(index,1);
+  renderTabela();
+  recalcular();
+}
+function renderTabela(){
+  const tb = $('#tbody'); tb.innerHTML='';
+  linhas.forEach((ln,idx)=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${ln.material}</td>
+      <td class="right">${fmtBR(ln.larg,1)} × ${fmtBR(ln.comp,1)}</td>
+      <td class="right">${ln.qtd}</td>
+      <td class="right">${fmtBR(ln.peso,3)}</td>
+      <td class="right">R$ ${fmtBR(ln.custo)}</td>
+      <td class="right"><button class="btn bad" data-idx="${idx}">Remover</button></td>`;
+    tb.appendChild(tr);
+  });
+  tb.onclick = (ev)=>{
+    const b = ev.target.closest('button[data-idx]'); if(!b) return;
+    removerLinha(Number(b.getAttribute('data-idx')));
+  };
+}
+function limparForm(){
+  $('#selMaterial').value='';
+  $('#inpLarg').value='';
+  $('#inpComp').value='';
+  $('#inpQtdChapa').value=1;
+}
+function recalcMateriaisTotais(){
+  let p=0,c=0;
+  linhas.forEach(ln=>{ p+=ln.peso; c+=ln.custo; });
+  $('#outPesoTotal').textContent = fmtBR(p,3) + ' kg';
+  $('#outCustoMatTotal').textContent = 'R$ ' + fmtBR(c);
+  return {p,c};
+}
+
+// ===== MO =====
+function popularMO(){
+  const tb = $('#moBody'); tb.innerHTML='';
+  for(const it of sortMO(mo)){
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${it.descricao}</td>
+      <td class="right">R$ ${fmtBR(it.valor_minuto)}</td>
+      <td class="right"><input type="number" step="0.1" value="0" data-desc="${it.descricao}" class="minField" data-auto="1" style="width:120px; text-align:right;" /></td>
+      <td class="right"><span data-cost-for="${it.descricao}">R$ 0,00</span></td>`;
+    tb.appendChild(tr);
+  }
+  tb.addEventListener('input', (e)=>{ if(e.target.classList.contains('minField')) { if(String(e.target.getAttribute('data-desc')).toLowerCase()==='operador'){ e.target.setAttribute('data-auto','0'); } recalcular(); } });
+}
+function recalcMO(){
+  let tot=0;
+  const inputs = Array.from(document.querySelectorAll('.minField'));
+  const getItem = (desc)=> mo.find(x=>String(x.descricao).toLowerCase()===String(desc).toLowerCase());
+  const opInp = inputs.find(el => String(el.getAttribute('data-desc')).toLowerCase()==='operador');
+  const others = inputs.filter(el => String(el.getAttribute('data-desc')).toLowerCase()!=='operador');
+  let sumOthers = 0;
+  others.forEach(inp=>{ sumOthers += Number(inp.value||0); });
+  if(opInp){
+    const auto = (opInp.getAttribute('data-auto')!=='0');
+    if(auto){ opInp.value = String(sumOthers); }
+  }
+  inputs.forEach(inp=>{
+    const desc = inp.getAttribute('data-desc');
+    const mins = Number(inp.value||0);
+    const item = getItem(desc);
+    const custo = mins * (item?.valor_minuto||0);
+    tot += custo;
+    const cell = document.querySelector(`[data-cost-for="${desc}"]`);
+    if(cell) cell.textContent = 'R$ ' + fmtBR(custo);
+  });
+  $('#outMoPeca').value = 'R$ ' + fmtBR(tot);
+  return tot;
+}
+
+// ===== Diversos Nomeados =====
+function parseNumBR(str){
+  if(str==null) return 0;
+  const s = String(str).replace(/[^\d,.-]/g,'').replace(/\./g,'').replace(',','.');
+  const n = Number(s);
+  return isFinite(n) ? n : 0;
+}
+function addDiversoManual(){
+  const desc = ($('#inpDescDiverso').value||'').trim();
+  const val = parseNumBR($('#inpValDiverso').value||'0');
+  if(!desc){ alert('Informe a descrição do diverso.'); return; }
+  if(!(val>0)){ alert('Informe um valor válido.'); return; }
+  diversosList.push({desc, valor: val});
+  $('#inpDescDiverso').value='';
+  $('#inpValDiverso').value='';
+  renderDiversos();
+  recalcular();
+}
+function removerDiverso(i){
+  diversosList.splice(i,1);
+  renderDiversos();
+  recalcular();
+}
+function renderDiversos(){
+  const tb = $('#tbodyDiversos'); tb.innerHTML='';
+  diversosList.forEach((d,idx)=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${d.desc}</td>
+      <td class="right">R$ ${fmtBR(d.valor)}</td>
+      <td class="right"><button class="btn bad" data-rm="${idx}">Remover</button></td>`;
+    tb.appendChild(tr);
+  });
+  tb.onclick = (ev)=>{
+    const b = ev.target.closest('button[data-rm]'); if(!b) return;
+    removerDiverso(Number(b.getAttribute('data-rm')));
+  };
+  $('#outDiversosTotal').value = 'R$ ' + fmtBR(recalcDiversosTotal());
+}
+function recalcDiversosTotal(){
+  return diversosList.reduce((sum,d)=>sum + Number(d.valor||0), 0);
+}
+
+// ===== Preço =====
+function pctFromInput(el){ return parseNumBR(el?.value||'0')/100; }
+function updateLinesFromCurrentPrices(){
+  for (const ln of linhas){
+    const it = materiais.find(x => Number(x.codigo) === Number(ln.codigo));
+    if (it){
+      ln.material = it.material;
+      if (it.espessura_mm != null) ln.esp = it.espessura_mm;
+      if (it.preco != null)        ln.preco = it.preco;
+      ln.dens = densidadeDoItem(it);
+    }
+    ln.peso = calcPesoKg(ln.larg, ln.comp, ln.esp, ln.dens, ln.qtd);
+    ln.custo = ln.peso * Number(ln.preco||0);
+  }
+  renderTabela();
+}
+function recalcular(){
+  updateLinesFromCurrentPrices();
+  const {c} = recalcMateriaisTotais();    // custo de material por peça
+  const moPeca = recalcMO();              // mão de obra por peça
+  const diversos = recalcDiversosTotal(); // diversos nomeados
+  $('#outDiversosTotal').value = 'R$ ' + fmtBR(diversos);
+
+  const subtotal = c + moPeca + diversos; // subtotal (Mat + M.O. + Diversos)
+
+  const adm = pctFromInput($('#inpAdm'));              // sobre o custo
+  const impostos = pctFromInput($('#inpImpostos'));    // sobre o preço
+  const margem = pctFromInput($('#inpMargem'));        // sobre o preço
+  const qtdFinal = Math.max(1, Number($('#inpQtdFinal').value||1));
+
+  const divisor = 1 - (impostos + margem);
+  const precoUnit = divisor <= 0 ? 0 : (subtotal * (1 + adm)) / divisor;
+  const vendaTotal = precoUnit * qtdFinal;
+
+  const encargoEfetivo = ( (1 + adm) / (1 - impostos) - 1 ) * 100;
+  const encField = $('#inpEncargo');
+  if (encField){
+    encField.value = (isFinite(encargoEfetivo)?encargoEfetivo:0).toFixed(1).replace('.', ',');
+    encField.readOnly = true;
+    encField.title = 'Encargo efetivo calculado automaticamente a partir de Adm e Impostos (sem margem).';
+  }
+
+  $('#outSubtotalPeca').value = 'R$ ' + fmtBR(subtotal);
+  $('#outVendaPeca').value   = 'R$ ' + fmtBR(precoUnit);
+  $('#outVendaTotal').value  = 'R$ ' + fmtBR(vendaTotal);
+}
+
+// ===== Orçamentos (localStorage) =====
+const LS_ORC = 'orcamentosCalc_v1';
+function loadOrcamentos(){
+  try{ const arr = JSON.parse(localStorage.getItem(LS_ORC)||'[]'); return Array.isArray(arr)?arr:[]; }catch{ return []; }
+}
+function saveOrcamentos(list){
+  localStorage.setItem(LS_ORC, JSON.stringify(list));
+}
+function addOrUpdateOrcamento(obj){
+  const list = loadOrcamentos();
+  const idx = list.findIndex(o => o.key === obj.key);
+  if(idx >= 0){ list[idx] = obj; } else { list.unshift(obj); }
+  saveOrcamentos(list);
+}
+function removeOrcamento(id){
+  const list = loadOrcamentos().filter(o => o.id !== id);
+  saveOrcamentos(list);
+}
+function collectMinutes(){
+  const mins = [];
+  document.querySelectorAll('.minField').forEach(inp=>{
+    mins.push({ desc: inp.getAttribute('data-desc'), minutos: Number(inp.value||0) });
+  });
+  return mins;
+}
+function applyMinutes(mins){
+  if(!Array.isArray(mins)) return;
+  const map = new Map(mins.map(m => [String(m.desc).toLowerCase(), Number(m.minutos||0)]));
+  document.querySelectorAll('.minField').forEach(inp=>{
+    const k = String(inp.getAttribute('data-desc')||'').toLowerCase();
+    if(map.has(k)) inp.value = map.get(k);
+  });
+}
+
+// Serializar/Carregar com Diversos Nomeados (compatível com versões antigas)
+function serializeOrcamento(){
+  const codigo = ($('#inpCodOrcamento').value||'').trim();
+  const descricao = ($('#inpDescOrcamento').value||'').trim();
+  if(!codigo || !descricao){ alert('Preencha o código do material e a descrição.'); return null; }
+  const nome = `${codigo} - ${descricao}`;
+
+  const linhasCopy = linhas.map(ln => ({...ln}));
+  const moMin = collectMinutes();
+  const diversosCopy = diversosList.map(d=>({desc:d.desc, valor:Number(d.valor||0)}));
+
+  return {
+    id: Date.now().toString(36),
+    key: nome.toLowerCase(),
+    nome, codigo, descricao,
+    dataIso: new Date().toISOString(),
+    linhas: linhasCopy,
+    moMin,
+    margem: parseNumBR($('#inpMargem').value||'0'),
+    adm: parseNumBR($('#inpAdm').value||'0'),
+    impostos: parseNumBR($('#inpImpostos').value||'0'),
+    encargo: parseNumBR($('#inpEncargo').value||'0'),
+    qtdFinal: Math.max(1, Number($('#inpQtdFinal').value||1)),
+    diversos_total: recalcDiversosTotal(),
+    diversos: diversosCopy
+  };
+}
+function loadOrcamentoIntoUI(orc){
+  if(!orc) return;
+  $('#inpCodOrcamento').value = orc.codigo || '';
+  $('#inpDescOrcamento').value = orc.descricao || '';
+
+  // Materiais
+  linhas.splice(0, linhas.length);
+  if(Array.isArray(orc.linhas)){
+    orc.linhas.forEach(ln => {
+      const peso = calcPesoKg(ln.larg, ln.comp, ln.esp, ln.dens, ln.qtd);
+      const custo = peso * Number(ln.preco||0);
+      linhas.push({...ln, peso, custo});
+    });
+  }
+  renderTabela();
+
+  // MO
+  applyMinutes(orc.moMin||[]);
+
+  // Percentuais e Qtd
+  $('#inpMargem').value   = (orc.margem ?? 0);
+  $('#inpAdm').value      = (typeof orc.adm === 'number' ? orc.adm.toString().replace('.', ',') : (orc.adm||'14,18'));
+  $('#inpImpostos').value = (typeof orc.impostos === 'number' ? orc.impostos.toString().replace('.', ',') : (orc.impostos||'15'));
+  $('#inpEncargo').value  = (typeof orc.encargo === 'number' ? orc.encargo.toFixed(1).replace('.', ',') : (orc.encargo||'34,4'));
+  $('#inpQtdFinal').value = orc.qtdFinal ?? 1;
+
+  // Diversos
+  diversosList.splice(0, diversosList.length);
+  if(Array.isArray(orc.diversos)){
+    orc.diversos.forEach(d => diversosList.push({desc:d.desc, valor:Number(d.valor||0)}));
+  }else{
+    if(typeof orc.diversos_total === 'number' && orc.diversos_total>0){
+      diversosList.push({desc:'Diversos (importado)', valor:Number(orc.diversos_total)});
+    }else if(typeof orc.diversos === 'number' && orc.diversos>0){
+      diversosList.push({desc:'Diversos (importado)', valor:Number(orc.diversos)});
+    }
+  }
+  renderDiversos();
+
+  recalcular();
+}
+
+// Picker
+function showPicker(){
+  renderPicker();
+  document.getElementById('overlayPick').classList.add('show');
+  document.body.style.overflow='hidden';
+}
+function hidePicker(){
+  document.getElementById('overlayPick').classList.remove('show');
+  document.body.style.overflow='';
+}
+function renderPicker(){
+  const cont = document.getElementById('pickContent');
+  const q = (document.getElementById('pickSearch').value||'').toLowerCase();
+  const list = loadOrcamentos()
+    .filter(o => !q || o.nome.toLowerCase().includes(q))
+    .sort((a,b)=> (b.dataIso||'').localeCompare(a.dataIso||''));
+
+  if(!list.length){
+    cont.innerHTML = '<div class="muted">Nenhum orçamento salvo.</div>';
+    return;
+  }
+  let html = '<table style="width:100%; border-collapse:collapse;"><thead><tr><th style="text-align:left;">Nome</th><th class="right">Data</th><th class="right">Ações</th></tr></thead><tbody>';
+  for(const o of list){
+    const d = new Date(o.dataIso||Date.now());
+    const dateStr = d.toLocaleString('pt-BR');
+    html += `<tr>
+      <td>${o.nome}</td>
+      <td class="right">${dateStr}</td>
+      <td class="right">
+        <button class="btn" data-act="load" data-key="${o.key}">Carregar</button>
+        <button class="btn bad" data-act="del" data-id="${o.id}">Excluir</button>
+      </td>
+    </tr>`;
+  }
+  html += '</tbody></table>';
+  cont.innerHTML = html;
+
+  cont.onclick = (ev)=>{
+    const btn = ev.target.closest('button[data-act]'); if(!btn) return;
+    const act = btn.getAttribute('data-act');
+    if(act==='load'){
+      const key = btn.getAttribute('data-key');
+      const orc = loadOrcamentos().find(o => o.key === key);
+      hidePicker();
+      if(orc) loadOrcamentoIntoUI(orc);
+    }
+    if(act==='del'){
+      const id = btn.getAttribute('data-id');
+      if(confirm('Excluir este orçamento?')){
+        removeOrcamento(id);
+        renderPicker();
+      }
+    }
+  };
+}
+
+function getMatUrl(){ return localStorage.getItem('calc_link_mat') || 'materiais.html'; }
+function openEmbedded(path, title){
+  const ov = document.getElementById('overlay');
+  document.getElementById('modalTitle').textContent = title || 'Janela';
+  document.getElementById('modalFrame').src = path;
+  ov.classList.add('show');
+  document.body.style.overflow='hidden';
+}
+function closeEmbedded(){
+  const ov = document.getElementById('overlay');
+  ov.classList.remove('show');
+  document.getElementById('modalFrame').src = '';
+  document.body.style.overflow='';
+  materiais = loadMateriais();
+  mo = loadMO();
+  popularSelect();
+  popularMO();
+  recalcular();
+}
+function refreshBanks(){
+  materiais = loadMateriais();
+  mo = loadMO();
+  popularSelect();
+  popularMO();
+  recalcular();
+}
+
+// Init
+window.addEventListener('DOMContentLoaded', ()=>{
+  popularSelect();
+  popularMO();
+  $('#btnAdd').addEventListener('click', addLinha);
+  $('#btnRecalcular').addEventListener('click', recalcular);
+  ['inpMargem','inpQtdFinal','inpAdm','inpImpostos'].forEach(id=>{
+    document.getElementById(id).addEventListener('input', recalcular);
+  });
+  document.getElementById('btnAddDiverso').addEventListener('click', addDiversoManual);
+  recalcular();
+
+  // save/load orçamento
+  document.getElementById('btnSalvarOrc').addEventListener('click', ()=>{
+    const orc = serializeOrcamento(); if(!orc) return;
+    addOrUpdateOrcamento(orc);
+    alert('Orçamento salvo como: ' + orc.nome);
+    setTimeout(()=>{ try{ updateDatesUI(); }catch(e){} }, 50);
+  });
+  document.getElementById('btnAbrirOrc').addEventListener('click', showPicker);
+  document.getElementById('btnPickClose').addEventListener('click', hidePicker);
+  document.getElementById('pickSearch').addEventListener('input', renderPicker);
+
+  // overlay controls
+  document.getElementById('overlay').addEventListener('click', (e)=>{ if(e.target.id==='overlay') closeEmbedded(); });
+  document.getElementById('btnOpenMateriais').addEventListener('click', ()=>openEmbedded(getMatUrl(),'Banco de Materiais'));
+  document.getElementById('btnOpenMO').addEventListener('click', ()=>openEmbedded('mo.html','Custos por Minuto (M.O.)'));
+  document.getElementById('btnRefreshBanks').addEventListener('click', refreshBanks);
+  document.getElementById('btnCloseModal').addEventListener('click', closeEmbedded);
+});
+</script>
+
+<!-- Modal embed (materiais/MO) -->
+<div aria-hidden="true" class="overlay" id="overlay">
+  <div aria-labelledby="modalTitle" aria-modal="true" class="modal" role="dialog">
+    <div class="modalbar">
+      <h3 id="modalTitle">Janela</h3>
+      <div class="actions">
+        <button class="btn" id="btnRefreshBanks">↻ Atualizar dados</button>
+        <button class="btn bad" id="btnCloseModal">Fechar</button>
+      </div>
+    </div>
+    <iframe id="modalFrame" src=""></iframe>
+  </div>
+</div>
+
+<!-- Picker de orçamentos -->
+<div aria-hidden="true" class="overlay" id="overlayPick">
+  <div aria-labelledby="pickTitle" aria-modal="true" class="modal" role="dialog">
+    <div class="modalbar">
+      <h3 id="pickTitle">Orçamentos salvos</h3>
+      <div class="actions">
+        <input id="pickSearch" placeholder="Pesquisar..." style="width:220px;" type="text"/>
+        <button class="btn bad" id="btnPickClose">Fechar</button>
+      </div>
+    </div>
+    <div id="pickContent" style="padding:10px; overflow:auto; height:100%;"></div>
+  </div>
+</div>
+
+
+<!-- === Sold-Date Addon (robust v2) === -->
+<script>
+(function(){
+  const $ = (s)=>document.querySelector(s);
+  function fmtDate(iso){
+    try{ return new Date(iso).toLocaleString('pt-BR'); }catch(e){ return iso||'—'; }
+  }
+  function makeKeyFromInputs(){
+    const cod = ($('#inpCodOrcamento')?.value||'').trim();
+    const desc = ($('#inpDescOrcamento')?.value||'').trim();
+    if(!cod || !desc) return null;
+    return (cod + ' - ' + desc).toLowerCase();
+  }
+  const LS_ORC = 'orcamentosCalc_v1';
+
+  // Read storage as array or map; return both the raw value and a normalized array
+  function readStorage(){
+    try{
+      const rawStr = localStorage.getItem(LS_ORC);
+      if(!rawStr) return {shape:'none', raw:null, list:[]};
+      const data = JSON.parse(rawStr);
+      if(Array.isArray(data)) return {shape:'array', raw:data, list:data};
+      if(typeof data === 'object' && data){
+        const list = Object.values(data);
+        return {shape:'map', raw:data, list:list};
+      }
+      return {shape:'unknown', raw:data, list:[]};
+    }catch(e){ return {shape:'error', raw:null, list:[]}; }
+  }
+  function writeStorage(shape, raw, list){
+    if(shape === 'array' || shape === 'none' || shape === 'unknown' || shape === 'error'){
+      localStorage.setItem(LS_ORC, JSON.stringify(list));
+      return;
+    }
+
+  // ---- Preserve vendido_em_iso on any save/update ----
+  function getExistingByKeyOrId(key, id){
+    const {list} = readStorage();
+    let found = null;
+    if(id){ found = list.find(o=>o && o.id===id) || null; }
+    if(!found && key){ found = list.find(o=>o && o.key===key) || null; }
+    return found;
+  }
+  // If the app defines addOrUpdateOrcamento, wrap it to preserve vendido_em_iso
+  if(typeof window.addOrUpdateOrcamento === 'function'){
+    const __origAddOrUpdate = window.addOrUpdateOrcamento;
+    window.addOrUpdateOrcamento = function(obj){
+      try{
+        const keep = getExistingByKeyOrId(obj && obj.key, obj && obj.id);
+        if(keep && keep.vendido_em_iso && !obj.vendido_em_iso){
+          obj.vendido_em_iso = keep.vendido_em_iso; // preserve sold date
+        }
+      }catch(e){}
+      
+      // reinforce: ensure sold date & id persist even if upstream missed
+      try{
+        const keep2 = getExistingByKeyOrId(obj && obj.key, obj && obj.id);
+        if(keep2){
+          if(keep2.vendido_em_iso && !obj.vendido_em_iso) obj.vendido_em_iso = keep2.vendido_em_iso;
+          if(keep2.id && !obj.id) obj.id = keep2.id;
+        }
+      }catch(e){}
+
+      return __origAddOrUpdate(obj);
+    };
+  }
+
+  // ---- Ensure serializeOrcamento carries vendido_em_iso forward ----
+  if (typeof window.serializeOrcamento === 'function'){
+    const __origSerialize = window.serializeOrcamento;
+    window.serializeOrcamento = function(){
+      // --- keep previous ID and vendido_em_iso (reinforced) ---
+      try{
+        const curId  = window.__ORC_CURRENT_ID || obj.id || null;
+        const curKey = window.__ORC_CURRENT_KEY || obj.key || null;
+        const {list} = readStorage();
+        let prev = null;
+        if(curId){ prev = list.find(o=>o && o.id===curId) || null; }
+        if(!prev && curKey){ prev = list.find(o=>o && o.key===curKey) || null; }
+        if(prev){
+          if(prev.id && !obj.id) obj.id = prev.id;
+          if(prev.vendido_em_iso && !obj.vendido_em_iso) obj.vendido_em_iso = prev.vendido_em_iso;
+        }
+      }catch(e){}
+
+      const obj = __origSerialize();
+      if(!obj) return obj;
+      try{
+        const curId  = window.__ORC_CURRENT_ID || obj.id || null;
+        const curKey = window.__ORC_CURRENT_KEY || obj.key || null;
+        const {list} = readStorage();
+        let prev = null;
+        if(curId){ prev = list.find(o=>o && o.id===curId) || null; }
+        if(!prev && curKey){ prev = list.find(o=>o && o.key===curKey) || null; }
+        if(prev && prev.vendido_em_iso && !obj.vendido_em_iso){
+          obj.vendido_em_iso = prev.vendido_em_iso;
+        }
+      }catch(e){}
+      return obj;
+    };
+  }
+
+
+
+    if(shape === 'map' && raw && typeof raw === 'object'){
+      // rebuild map by key
+      const newMap = {};
+      list.forEach(o => { if(o && o.key) newMap[o.key] = o; });
+      localStorage.setItem(LS_ORC, JSON.stringify(newMap));
+      return;
+    }
+    // fallback: save as array
+    localStorage.setItem(LS_ORC, JSON.stringify(list));
+  }
+
+  function updateDatesUI(){
+    const bar = $('#orcDatesBar');
+    const elSaved = $('#orcSavedAt');
+    const elSold  = $('#orcSoldAt');
+    if(!bar || !elSaved || !elSold) return;
+    const {list} = readStorage();
+    // Prefer current id/key captured during load
+    const curId  = window.__ORC_CURRENT_ID || null;
+    const curKey = window.__ORC_CURRENT_KEY || makeKeyFromInputs();
+    let found = null;
+    if(curId){ found = list.find(o => o && o.id === curId) || null; }
+    if(!found && curKey){ found = list.find(o => o && o.key === curKey) || null; }
+    if(!found && curKey){
+      // try by nome
+      const nome = (curKey||'').toLowerCase();
+      found = list.find(o => o && (o.nome||'').toLowerCase() === nome) || null;
+    }
+    const savedIso = found && (found.dataIso || found.saved_at_iso) || null;
+    const soldIso  = found && found.vendido_em_iso || null;
+    elSaved.textContent = savedIso ? fmtDate(savedIso) : '—';
+    elSold.textContent  = soldIso ? fmtDate(soldIso)  : '—';
+    bar.classList.toggle('sold', !!soldIso);
+  }
+
+  // Hook into app loader (capture current orc id/key)
+  if(typeof window.loadOrcamentoIntoUI === 'function'){
+    const _orig = window.loadOrcamentoIntoUI;
+    window.loadOrcamentoIntoUI = function(orc){
+      try{
+        window.__ORC_CURRENT_ID  = orc && orc.id;
+        window.__ORC_CURRENT_KEY = orc && orc.key;
+      }catch(e){}
+      _orig(orc);
+      setTimeout(updateDatesUI, 0);
+    };
+  }
+
+  // After save (button from the app), refresh date bar shortly after original handler
+  document.getElementById('btnSalvarOrc')?.addEventListener('click', ()=> setTimeout(updateDatesUI, 80));
+
+  // Mark as sold
+  document.getElementById('btnMarkSold')?.addEventListener('click', (ev)=>{
+    ev?.preventDefault?.();
+    const {shape, raw, list} = readStorage();
+    if(!list.length){ alert('Não há orçamentos salvos. Use 💾 Salvar primeiro.'); return; }
+    // Resolve target by captured id/key or input key
+    const curId  = window.__ORC_CURRENT_ID || null;
+    const curKey = window.__ORC_CURRENT_KEY || makeKeyFromInputs();
+    let idx = -1;
+    if(curId){ idx = list.findIndex(o => o && o.id === curId); }
+    if(idx < 0 && curKey){ idx = list.findIndex(o => o && o.key === curKey); }
+    if(idx < 0 && curKey){
+      const nome = (curKey||'').toLowerCase();
+      idx = list.findIndex(o => o && (o.nome||'').toLowerCase() === nome);
+    }
+    if(idx < 0){ alert('Orçamento não encontrado. Carregue (📂 Abrir) ou salve (💾 Salvar) antes.'); return; }
+
+    list[idx].vendido_em_iso = new Date().toISOString();
+    writeStorage(shape, raw, list);
+    updateDatesUI();
+    alert('Marcado como vendido em: ' + fmtDate(list[idx].vendido_em_iso));
+  });
+
+  // Keep UI synced when the identifiers change
+  $('#inpCodOrcamento')?.addEventListener('input', updateDatesUI);
+  $('#inpDescOrcamento')?.addEventListener('input', updateDatesUI);
+
+  // Initial render
+  document.addEventListener('DOMContentLoaded', updateDatesUI);
+
+  // Also listen for overlay close (picker) to refresh dates shortly after selections
+  setTimeout(()=>{ try{ updateDatesUI(); }catch(e){} }, 150);
+
+
+  if (document.readyState === 'complete' || document.readyState === 'interactive'){ setTimeout(updateDatesUI, 0); }
+})();
+</script>
+
+  // </script>
+<!-- === END Sold-Date External Map Addon === -->
+
+
+<!-- === Picker Sold Badge Addon === -->
+<script>
+(function(){
+  const ORC_LS = 'orcamentosCalc_v1';
+  const LS_ID  = 'orc_vendido_by_id_v1';
+  const LS_KEY = 'orc_vendido_by_key_v1';
+
+  function readJSON(k, fallback){ try{ const t = localStorage.getItem(k); return t ? JSON.parse(t) : (fallback||{}); }catch(e){ return fallback||{}; } }
+  function fmt(iso){ try{ return new Date(iso).toLocaleString('pt-BR'); }catch(e){ return iso||'—'; } }
+
+  function getList(){
+    try{
+      const raw = localStorage.getItem(ORC_LS);
+      const data = raw ? JSON.parse(raw) : [];
+      return Array.isArray(data) ? data : Object.values(data||{});
+    }catch(e){ return []; }
+  }
+
+  // Add filter controls once
+  function ensureFilters(){
+    const bar = document.querySelector('#overlayPick .actions');
+    if(!bar || document.getElementById('pickFilterAll')) return;
+    const wrap = document.createElement('div');
+    wrap.style.display='inline-flex';
+    wrap.style.gap='6px';
+    wrap.style.marginLeft='8px';
+    wrap.innerHTML = `
+      <button class="btn" id="pickFilterAll" data-f="all">Todos</button>
+      <button class="btn" id="pickFilterSold" data-f="sold">Vendidos</button>
+      <button class="btn" id="pickFilterOpen" data-f="open">Não vendidos</button>
+    `;
+    bar.appendChild(wrap);
+    ['pickFilterAll','pickFilterSold','pickFilterOpen'].forEach(id=>{
+      document.getElementById(id).addEventListener('click', ()=>{ window.__PICK_FILTER = document.getElementById(id).dataset.f; renderPicker(); });
+    });
+    window.__PICK_FILTER = window.__PICK_FILTER || 'all';
+  }
+
+  // Override renderPicker to add "Vendido" column and badges
+  if(typeof window.renderPicker === 'function'){
+    const _orig = window.renderPicker;
+    window.renderPicker = function(){
+      ensureFilters();
+      const cont = document.getElementById('pickContent');
+      const q = (document.getElementById('pickSearch').value||'').toLowerCase();
+      const list = getList()
+        .filter(o => !q || (o.nome||'').toLowerCase().includes(q))
+        .sort((a,b)=> (b.dataIso||'').localeCompare(a.dataIso||''));
+
+      const byId  = readJSON(LS_ID, {});
+      const byKey = readJSON(LS_KEY, {});
+
+      // apply filter by sold/open
+      const mode = window.__PICK_FILTER || 'all';
+      const filtered = list.filter(o=>{
+        const sold = (o.id && byId[o.id]) || (o.key && byKey[o.key]) || null;
+        if(mode==='sold') return !!sold;
+        if(mode==='open') return !sold;
+        return true;
+      });
+
+      if(!filtered.length){
+        cont.innerHTML = '<div class="muted">Nenhum orçamento encontrado com o filtro atual.</div>';
+        return;
+      }
+
+      let html = '<table style="width:100%; border-collapse:collapse">'
+        + '<thead><tr>'
+        + '<th style="text-align:left">Nome</th>'
+        + '<th style="text-align:right">Data</th>'
+        + '<th style="text-align:center">Vendido</th>'
+        + '<th class="right">Ações</th>'
+        + '</tr></thead><tbody>';
+
+      for(const o of filtered){
+        const d = new Date(o.dataIso||Date.now());
+        const dateStr = d.toLocaleString('pt-BR');
+        const soldIso = (o.id && byId[o.id]) || (o.key && byKey[o.key]) || null;
+        const soldBadge = soldIso
+          ? `<span style="background:#e8fff1;border:1px solid #bff0d1;color:#198754;padding:4px 8px;border-radius:999px;font-weight:700;">VENDIDO</span><div style="font-size:12px;opacity:.8;margin-top:2px;">${fmt(soldIso)}</div>`
+          : `<span style="background:#fff3cd;border:1px solid #ffe69c;color:#8a6d3b;padding:4px 8px;border-radius:999px;font-weight:700;">ABERTO</span>`;
+
+        html += `<tr>
+          <td>${o.nome||'-'}</td>
+          <td class="right">${dateStr}</td>
+          <td style="text-align:center">${soldBadge}</td>
+          <td class="right">
+            <button class="btn small" data-act="load" data-key="${(o.key||'')}">Carregar</button>
+            <button class="btn bad small" data-act="del" data-id="${(o.id||'')}">Excluir</button>
+          </td>
+        </tr>`;
+      }
+      html += '</tbody></table>';
+      cont.innerHTML = html;
+
+      // Bind actions
+      cont.querySelectorAll('button[data-act]').forEach(btn=>{
+        btn.addEventListener('click', (ev)=>{
+          const act = btn.getAttribute('data-act');
+          if(act==='load'){
+            const key = btn.getAttribute('data-key');
+            const orc = getList().find(o => o.key === key);
+            if(orc){
+              document.getElementById('overlayPick')?.classList.remove('show');
+              document.body.style.overflow='auto';
+              if(typeof window.loadOrcamentoIntoUI === 'function'){ window.loadOrcamentoIntoUI(orc); }
+            }
+          }
+          if(act==='del'){
+            const id = btn.getAttribute('data-id');
+            if(confirm('Excluir este orçamento?')){
+              const list2 = getList().filter(o => o.id !== id);
+              try{ localStorage.setItem(ORC_LS, JSON.stringify(list2)); }catch(e){}
+              window.renderPicker();
+            }
+          }
+        });
+      });
+    };
+  }
+})();
+</script>
+<!-- === END Picker Sold Badge Addon === -->
+
+
+<!-- === Sold Registry v2 (fault-tolerant) === -->
+<script>
+(function(){
+  const ORC_LS   = 'orcamentosCalc_v1';
+  const REG_LS   = 'orc_vendido_registry_v2';
+  const INDEX_LS = 'orc_uuid_index_v2';
+
+  const readJSON = (k, fb) => { try{ const t = localStorage.getItem(k); return t ? JSON.parse(t) : (fb||{});}catch(e){return fb||{};} };
+  const writeJSON = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+  const nowISO = () => new Date().toISOString();
+  const fmt    = (iso) => { try{ return new Date(iso).toLocaleString('pt-BR'); }catch(e){ return iso||'—'; } };
+
+  function getIndex(){ const x = readJSON(INDEX_LS, {byId:{}, byKey:{}}); x.byId = x.byId||{}; x.byKey = x.byKey||{}; return x; }
+  function getRegistry(){ const r = readJSON(REG_LS, {}); return r; }
+  function saveIndex(ix){ writeJSON(INDEX_LS, ix); }
+  function saveRegistry(r){ writeJSON(REG_LS, r); }
+
+  function resolveUUID(id, key){
+    const ix = getIndex();
+    let u = null;
+    if(id && ix.byId[id]) u = ix.byId[id];
+    if(!u && key && ix.byKey[key]) u = ix.byKey[key];
+    if(!u){
+      u = ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g, c =>
+        (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)
+      );
+    }
+    if(id)  ix.byId[id]   = u;
+    if(key) ix.byKey[key] = u;
+    saveIndex(ix);
+    return u;
+  }
+
+  function linkAliases(u, id, key){
+    const ix = getIndex();
+    if(id)  ix.byId[id]   = u;
+    if(key) ix.byKey[key] = u;
+    saveIndex(ix);
+    const reg = getRegistry();
+    const rec = reg[u] || { last_sold_iso:null, history:[], keys:[], ids:[] };
+    if(id && !rec.ids.includes(id)) rec.ids.push(id);
+    if(key && !rec.keys.includes(key)) rec.keys.push(key);
+    reg[u] = rec;
+    saveRegistry(reg);
+    return rec;
+  }
+
+  function markSoldNowFor(id, key){
+    const u = resolveUUID(id, key);
+    const rec = linkAliases(u, id, key);
+    const iso = nowISO();
+    rec.last_sold_iso = iso;
+    rec.history.unshift(iso);
+    rec.history = rec.history.slice(0,20);
+    const reg = getRegistry();
+    reg[u] = rec;
+    saveRegistry(reg);
+    return iso;
+  }
+
+  function getSoldInfo(id, key){
+    const u = resolveUUID(id, key);
+    const reg = getRegistry();
+    const rec = reg[u] || null;
+    return rec ? { uuid:u, last:rec.last_sold_iso, history:rec.history } : { uuid:u, last:null, history:[] };
+  }
+
+  function getList(){
+    try{
+      const raw = localStorage.getItem(ORC_LS);
+      const data = raw ? JSON.parse(raw) : [];
+      return Array.isArray(data) ? data : Object.values(data||{});
+    }catch(e){ return []; }
+  }
+
+  // -- renderPicker override with registry badges/actions --
+  if(typeof window.renderPicker === 'function'){
+    const _orig = window.renderPicker;
+    window.renderPicker = function(){
+      const cont = document.getElementById('pickContent');
+      if(!cont){ return _orig(); }
+      const q = (document.getElementById('pickSearch').value||'').toLowerCase();
+      const list = getList()
+        .filter(o => !q || (o.nome||'').toLowerCase().includes(q))
+        .sort((a,b)=> (b.dataIso||'').localeCompare(a.dataIso||''));
+
+      const mode = window.__PICK_FILTER || 'all';
+      const filtered = list.filter(o=>{
+        const info = getSoldInfo(o.id, o.key);
+        if(mode==='sold') return !!info.last;
+        if(mode==='open') return !info.last;
+        return true;
+      });
+
+      if(!filtered.length){
+        cont.innerHTML = '<div class="muted">Nenhum orçamento encontrado com o filtro atual.</div>';
+        return;
+      }
+
+      let html = '<table style="width:100%; border-collapse:collapse">'
+        + '<thead><tr>'
+        + '<th style="text-align:left">Nome</th>'
+        + '<th style="text-align:right">Data</th>'
+        + '<th style="text-align:center">Vendido</th>'
+        + '<th class="right">Ações</th>'
+        + '</tr></thead><tbody>';
+
+      for(const o of filtered){
+        const d = new Date(o.dataIso||Date.now());
+        const dateStr = d.toLocaleString('pt-BR');
+        const info = getSoldInfo(o.id, o.key);
+        const soldBadge = info.last
+          ? `<span style="background:#e8fff1;border:1px solid #bff0d1;color:#198754;padding:4px 8px;border-radius:999px;font-weight:700;">VENDIDO</span><div style="font-size:12px;opacity:.8;margin-top:2px;">${(new Date(info.last)).toLocaleString('pt-BR')}</div>`
+          : `<span style="background:#fff3cd;border:1px solid #ffe69c;color:#8a6d3b;padding:4px 8px;border-radius:999px;font-weight:700;">ABERTO</span>`;
+
+        html += `<tr>
+          <td>${o.nome||'-'}</td>
+          <td class="right">${dateStr}</td>
+          <td style="text-align:center">${soldBadge}</td>
+          <td class="right">
+            <button class="btn small" data-act="load" data-key="${(o.key||'')}">Carregar</button>
+            <button class="btn small" data-act="sellnow" data-id="${(o.id||'')}" data-key="${(o.key||'')}">Vender agora</button>
+            <button class="btn bad small" data-act="del" data-id="${(o.id||'')}">Excluir</button>
+          </td>
+        </tr>`;
+      }
+      html += '</tbody></table>';
+      cont.innerHTML = html;
+
+      cont.querySelectorAll('button[data-act]').forEach(btn=>{
+        btn.addEventListener('click', (ev)=>{
+          const act = btn.getAttribute('data-act');
+          if(act==='load'){
+            const key = btn.getAttribute('data-key');
+            const orc = getList().find(x => x.key === key);
+            if(orc){
+              document.getElementById('overlayPick')?.classList.remove('show');
+              document.body.style.overflow='auto';
+              if(typeof window.loadOrcamentoIntoUI === 'function'){ window.loadOrcamentoIntoUI(orc); }
+            }
+            return;
+          }
+          if(act==='sellnow'){
+            const id = btn.getAttribute('data-id') || '';
+            const key = btn.getAttribute('data-key') || '';
+            const iso = markSoldNowFor(id, key);
+            window.renderPicker();
+            alert('Marcado como vendido em: ' + (new Date(iso)).toLocaleString('pt-BR'));
+            return;
+          }
+          if(act==='del'){
+            const id = btn.getAttribute('data-id');
+            if(confirm('Excluir este orçamento?')){
+              const list2 = getList().filter(x => x.id !== id);
+              try{ localStorage.setItem(ORC_LS, JSON.stringify(list2)); }catch(e){}
+              window.renderPicker();
+            }
+            return;
+          }
+        });
+      });
+    };
+  }
+
+  // Hook load to capture and link aliases
+  if(typeof window.loadOrcamentoIntoUI === 'function'){
+    const _orig = window.loadOrcamentoIntoUI;
+    window.loadOrcamentoIntoUI = function(orc){
+      try{ if(orc){ const u = resolveUUID(orc.id, orc.key); linkAliases(u, orc.id, orc.key); } }catch(e){}
+      _orig(orc);
+    };
+  }
+
+  // Vendido button on main screen (no UI status box, just action)
+  document.getElementById('btnMarkSold')?.addEventListener('click', (ev)=>{
+    ev?.preventDefault?.();
+    let id = (window.__ORC_CURRENT_ID||'') || null;
+    let key = null;
+    const cod  = (document.getElementById('inpCodOrcamento')?.value||'').trim();
+    const desc = (document.getElementById('inpDescOrcamento')?.value||'').trim();
+    if(cod && desc){ key = (cod + ' - ' + desc).toLowerCase(); }
+    try{
+      const raw = localStorage.getItem(ORC_LS);
+      const data = raw ? JSON.parse(raw) : [];
+      const list = Array.isArray(data) ? data : Object.values(data||{});
+      if(!id && key){
+        const o = list.find(x => x && x.key === key);
+        if(o && o.id){ id = o.id; }
+      }
+    }catch(e){}
+    const iso = markSoldNowFor(id, key);
+    alert('Marcado como vendido em: ' + (new Date(iso)).toLocaleString('pt-BR'));
+  });
+})();
+</script>
+<!-- === END Sold Registry v2 === -->
+
+</body>
+</html>
